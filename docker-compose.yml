@@ -1,0 +1,49 @@
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: bankingapp
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8180:8180"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8180
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/bankingapp
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.MySQLDialect
+      SPRING_JPA_GENERATE_DDL: "true"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_MAIN_ALLOW_CIRCULAR_REFERENCES: "true"
+      SERVER_ERROR_INCLUDE_MESSAGE: always
+      JWT_SECRET: change-this-to-a-long-random-secret-key-at-least-32-chars
+      JWT_EXPIRATION: 86400000
+      JWT_HEADER: Authorization
+      JWT_PREFIX: Bearer
+      SPRING_MAIL_HOST: smtp.gmail.com
+      SPRING_MAIL_PORT: 587
+      SPRING_MAIL_USERNAME: your-email@gmail.com
+      SPRING_MAIL_PASSWORD: your-gmail-app-password
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
+      GEO_API_URL: https://api.findip.net/
+      GEO_API_KEY: your-api-key
+
+volumes:
+  dbdata:
